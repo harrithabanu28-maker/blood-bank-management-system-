@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank Management System</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* --- Global Styles & Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-red: #A90000;
+            --primary-red-dark: #8C0000;
+            --light-red: #ffebee;
+            --gray-bg: #f4f7f6;
+            --text-dark: #222;
+            --text-light: #555;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Inter', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--gray-bg);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- WELCOME PAGE (index.html) STYLES --- */
+        #welcome-section {
+            background: linear-gradient(-45deg, var(--primary-red), #6d0000, #3a0000);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            text-align: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .welcome-container {
+            transform: translateY(-40px);
+        }
+
+        .welcome-container h1 {
+            font-size: 3.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .welcome-container p {
+            font-size: 1.3em;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+        }
+
+        .blood-drop-animation {
+            font-size: 4em;
+            color: #ffcdd2;
+            animation: drop 1.5s infinite cubic-bezier(0.55, 0.085, 0.68, 0.53);
+            margin-bottom: 20px;
+        }
+
+        @keyframes drop {
+            0% { transform: translateY(-100px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .enter-button {
+            padding: 15px 40px;
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--primary-red);
+            background-color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: pulse 2s infinite;
+        }
+
+        .enter-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,255,255, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(255,255,255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,255,255, 0); }
+        }
+
+        /* --- NEW: Animation Keyframes --- */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse-red {
+            0% {
+                transform: scale(1);
+                color: var(--primary-red);
+            }
+            50% {
+                transform: scale(1.05);
+                color: #ff0000;
+            }
+            100% {
+                transform: scale(1);
+                color: var(--primary-red);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* --- DASHBOARD PAGE (dashboard.html) STYLES --- */
+        
+        /* Hide dashboard by default */
+        #dashboard-section {
+            display: none;
+        }
+
+        /* --- Header/Navbar --- */
+        .navbar {
+            background-color: var(--primary-red);
+            color: white;
+            padding: 18px 40px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        .navbar h1 i {
+            margin-right: 10px;
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        /* --- NEW: Animate Dashboard Card Load-in --- */
+        #dashboard-section .card {
+            animation: fadeInUp 0.5s ease-out forwards;
+            opacity: 0; /* Start hidden */
+        }
+
+        /* Stagger the card animations */
+        #dashboard-section .card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+        #dashboard-section .card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        #dashboard-section .card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+
+        .card h2 {
+            color: var(--primary-red);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        .card h2 i {
+            margin-right: 12px;
+            font-size: 0.9em;
+        }
+
+        h3 {
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        h3 i {
+            margin-right: 8px;
+            color: var(--text-light);
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: var(--border-color);
+            margin: 30px 0;
+        }
+
+        .card-toolbar {
+            margin-bottom: 20px;
+        }
+
+        /* --- Form Grid --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .input-group input {
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(169, 0, 0, 0.1);
+        }
+
+        /* --- Buttons --- */
+        .submit-button, .action-button {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            background-color: var(--primary-red);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .submit-button:hover, .action-button:hover {
+            background-color: var(--primary-red-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(169, 0, 0, 0.2);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            align-self: flex-end;
+        }
+
+        .action-button-sm.danger {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            background-color: #D32F2F;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .action-button-sm.danger:hover {
+            background-color: #B71C1C;
+        }
+
+        /* --- Table Styling --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th, table td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #fcfcfc;
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+
+        table tbody tr {
+            transition: background-color 0.2s;
+            /* Add animation */
+            animation: fadeIn 0.4s ease-out;
+        }
+        table tbody tr:hover {
+            background-color: var(--light-red);
+        }
+
+        .loading-row td {
+            text-align: center;
+            color: var(--text-light);
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .critical-stock {
+            color: var(--primary-red);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            /* Add pulsing animation */
+            animation: pulse-red 1.5s infinite;
+        }
+        .critical-stock::before {
+            content: '⚠';
+            margin-right: 8px;
+            font-size: 1.1em;
+        }
+
+        /* --- Notification / Toast --- */
+        #notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification {
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            color: white;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out, slideOut 0.5s ease-in 3s forwards;
+            opacity: 0;
+        }
+
+        .notification.success {
+            background-color: #2E7D32; /* Green */
+        }
+
+        .notification.error {
+            background-color: #B71C1C; /* Red */
+        }
+
+        .notification.info {
+            background-color: #0277BD; /* Blue */
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <section id="welcome-section">
+        <div class="welcome-container">
+            <div class="blood-drop-animation">
+                <i class="fas fa-tint"></i>
+            </div>
+            <h1>Blood Bank Management System</h1>
+            <p>Saving Lives, One Donation at a Time.</p>
+            <button class="enter-button" id="enter-btn">
+                ENTER SYSTEM
+            </button>
+        </div>
+    </section>
+
+    <section id="dashboard-section">
+        <header class="navbar">
+            <h1><i class="fas fa-heartbeat"></i> Blood Bank Dashboard</h1>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2><i class="fas fa-cubes"></i> Current Blood Stock</h2>
+                <div class="card-toolbar">
+                    <button id="fetch-stock-btn" class="action-button">
+                        <i class="fas fa-sync-alt"></i> Refresh Stock
+                    </button>
+                </div>
+                <table id="stock-table">
+                    <thead>
+                        <tr>
+                            <th>Blood Group</th>
+                            <th>Units Available</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stock-list">
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-user-plus"></i> Donor Management</h2>
+                <form id="add-donor-form" class="form-grid">
+                    <div class="input-group">
+                        <label for="name">Donor Name</label>
+                        <input type="text" id="name" placeholder="e.g., Jane Doe" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="bloodGroup">Blood Group</label>
+                        <input type="text" id="bloodGroup" placeholder="e.g., A+" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="contactNumber">Contact</label>
+                        <input type="text" id="contactNumber" placeholder="e.g., 1234567890" required>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="submit-button">Add Donor</button>
+                    </div>
+                </form>
+                <hr>
+                <h3><i class="fas fa-users"></i> Current Donors</h3>
+                <table id="donor-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Blood Group</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donor-list">
+                        </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-user-injured"></i> Recipient Management</h2>
+                <form id="add-recipient-form" class="form-grid">
+                    <div class="input-group">
+                        <label for="recipient-name">Recipient Name</label>
+                        <input type="text" id="recipient-name" placeholder="e.g., John Smith" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="recipient-bloodGroup">Blood Group</label>
+                        <input type="text" id="recipient-bloodGroup" placeholder="e.g., B-" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="recipient-contactNumber">Contact</label>
+                        <input type="text" id="recipient-contactNumber" placeholder="e.g., 987654321" required>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="submit-button">Register Recipient</button>
+                    </div>
+                </form>
+                <hr>
+                <h3><i class="fas fa-users"></i> Current Recipients</h3>
+                <table id="recipient-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Blood Group</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recipient-list">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <div id="notification-container"></div>
+
+    <script>
+        // Wait for the page to load
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // API Endpoints
+            // This is the "link" to your backend.
+            const DONOR_API_URL = 'http://localhost:8080/api/donors';
+            const RECIPIENT_API_URL = 'http://localhost:8080/api/recipients';
+            const STOCK_API_URL = 'http://localhost:8080/api/stock';
+
+            // Page sections
+            const welcomeSection = document.getElementById('welcome-section');
+            const dashboardSection = document.getElementById('dashboard-section');
+            const enterBtn = document.getElementById('enter-btn');
+            
+            // Notification container
+            const notificationContainer = document.getElementById('notification-container');
+
+            // ===========================================
+            // PAGE NAVIGATION
+            // ===========================================
+            enterBtn.addEventListener('click', () => {
+                welcomeSection.style.display = 'none';
+                dashboardSection.style.display = 'block';
+                // Load all data when dashboard becomes visible
+                fetchStock();
+                fetchDonors();
+                fetchRecipients();
+            });
+
+            // ===========================================
+            // NOTIFICATION FUNCTION
+            // ===========================================
+            
+            const showNotification = (message, type = 'info') => {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                notificationContainer.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3500);
+            };
+
+            // ===========================================
+            // HELPER FUNCTION
+            // ===========================================
+            const showLoading = (tbody, colspan) => {
+                tbody.innerHTML = `<tr class="loading-row"><td colspan="${colspan}">Loading...</td></tr>`;
+            };
+
+            // ===========================================
+            // BLOOD STOCK LOGIC
+            // ===========================================
+            const fetchStockBtn = document.getElementById('fetch-stock-btn');
+            const stockList = document.getElementById('stock-list');
+
+            const fetchStock = () => {
+                showLoading(stockList, 2);
+                fetch(STOCK_API_URL)
+                    .then(response => {
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        return response.json();
+                    })
+                    .then(data => {
+                        stockList.innerHTML = ''; 
+                        if (data.length === 0) {
+                            stockList.innerHTML = '<tr><td colspan="2">No stock data available. Add a donor to begin.</td></tr>';
+                        } else {
+                            data.sort((a, b) => a.bloodGroup.localeCompare(b.bloodGroup));
+                            data.forEach(stock => {
+                                const tr = document.createElement('tr');
+                                let unitsClass = stock.units <= 5 ? 'critical-stock' : '';
+                                tr.innerHTML = `
+                                    <td>${stock.bloodGroup}</td>
+                                    <td class="${unitsClass}">${stock.units}</td>
+                                `;
+                                stockList.appendChild(tr);
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching stock:', error);
+                        stockList.innerHTML = '<tr><td colspan="2">Error loading stock data.</td></tr>';
+                    });
+            };
+
+            // ===========================================
+            // DONOR LOGIC
+            // ===========================================
+            const addDonorForm = document.getElementById('add-donor-form');
+            const donorList = document.getElementById('donor-list');
+
+            const addDonor = (event) => {
+                event.preventDefault(); 
+                const donorData = {
+                    name: document.getElementById('name').value,
+                    bloodGroup: document.getElementById('bloodGroup').value,
+                    contactNumber: document.getElementById('contactNumber').value
+                };
+
+                fetch(DONOR_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(donorData)
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Failed to add donor');
+                    return response.json();
+                })
+                .then(data => {
+                    showNotification(`Donor ${data.name} added successfully!`, 'success');
+                    addDonorForm.reset(); 
+                    fetchDonors(); 
+                    fetchStock(); // <-- REFRESH STOCK
+                })
+                .catch(error => {
+                    console.error('Error adding donor:', error);
+                    showNotification('Error: Could not add donor.', 'error');
+                });
+            };
+
+            const fetchDonors = () => {
+                showLoading(donorList, 5);
+                fetch(DONOR_API_URL)
+                    .then(response => {
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        return response.json();
+                    })
+                    .then(data => {
+                        donorList.innerHTML = ''; 
+                        data.forEach(donor => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${donor.id}</td>
+                                <td>${donor.name}</td>
+                                <td>${donor.bloodGroup}</td>
+                                <td>${donor.contactNumber}</td>
+                                <td><button class="action-button-sm danger" onclick="deleteDonor(${donor.id})">Delete</button></td>
+                            `;
+                            donorList.appendChild(tr);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching donors:', error);
+                        donorList.innerHTML = '<tr><td colspan="5">Error loading donors.</td></tr>';
+                    });
+            };
+
+            // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+            // THE CRUCIAL DELETE FIX FOR 204 NO CONTENT RESPONSE
+            // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+            window.deleteDonor = (id) => {
+                if (!confirm('Are you sure? This will not return blood to stock.')) {
+                    return;
+                }
+                fetch(`${DONOR_API_URL}/${id}`, { method: 'DELETE' })
+                .then(response => {
+                    // Check for success status (200-299 range)
+                    if (response.ok) {
+                        // Success! Show notification and refresh the list.
+                        showNotification('Donor deleted successfully.', 'info');
+                        fetchDonors(); 
+                        // Note: Removed response.json() and subsequent .then(data) to fix 204 issue.
+                    } else {
+                        // Server returned 4xx or 5xx error (e.g., Foreign Key error)
+                        throw new Error(`Deletion failed: HTTP status ${response.status}`);
+                    }
+                })
+                .catch(error => {
+                    // This catches network failures, the thrown error above, or a database issue.
+                    console.error('Error deleting donor:', error);
+                    showNotification('Error: Could not delete donor. Check console for details.', 'error');
+                });
+            };
+            // <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+            // ===========================================
+            // RECIPIENT LOGIC
+            // ===========================================
+            const addRecipientForm = document.getElementById('add-recipient-form');
+            const recipientList = document.getElementById('recipient-list');
+
+            const addRecipient = (event) => {
+                event.preventDefault(); 
+                const recipientData = {
+                    name: document.getElementById('recipient-name').value,
+                    bloodGroup: document.getElementById('recipient-bloodGroup').value,
+                    contactNumber: document.getElementById('recipient-contactNumber').value
+                };
+
+                fetch(RECIPIENT_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(recipientData)
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Failed to add recipient');
+                    return response.json();
+                })
+                .then(data => {
+                    showNotification(`Recipient ${data.name} registered.`, 'success');
+                    addRecipientForm.reset(); 
+                    fetchRecipients(); 
+                })
+                .catch(error => {
+                    console.error('Error adding recipient:', error);
+                    showNotification('Error: Could not register recipient.', 'error');
+                });
+            };
+
+            const fetchRecipients = () => {
+                showLoading(recipientList, 5);
+                fetch(RECIPIENT_API_URL)
+                    .then(response => {
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        return response.json();
+                    })
+                    .then(data => {
+                        recipientList.innerHTML = ''; 
+                        data.forEach(recipient => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${recipient.id}</td>
+                                <td>${recipient.name}</td>
+                                <td>${recipient.bloodGroup}</td>
+                                <td>${recipient.contactNumber}</td>
+                                <td><button class="action-button-sm danger" onclick="deleteRecipient(${recipient.id})">Delete</button></td>
+                            `;
+                            recipientList.appendChild(tr);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching recipients:', error);
+                        recipientList.innerHTML = '<tr><td colspan="5">Error loading recipients.</td></tr>';
+                    });
+            };
+
+            window.deleteRecipient = (id) => {
+                if (!confirm('Are you sure you want to delete this recipient?')) {
+                    return;
+                }
+                fetch(`${RECIPIENT_API_URL}/${id}`, { method: 'DELETE' })
+                .then(response => {
+                    if (!response.ok) throw new Error('Failed to delete recipient');
+                    showNotification('Recipient deleted.', 'info');
+                    fetchRecipients();
+                })
+                .catch(error => {
+                    console.error('Error deleting recipient:', error);
+                    showNotification('Error: Could not delete recipient.', 'error');
+                });
+            };
+
+            // --- Attach Event Listeners ---
+            fetchStockBtn.addEventListener('click', fetchStock);
+            addDonorForm.addEventListener('submit', addDonor);
+            addRecipientForm.addEventListener('submit', addRecipient);
+
+            // Note: Data is now loaded when the "ENTER" button is clicked,
+            // so we don't need to call fetchDonors() etc. right here.
+        });
+    </script>
+</body>
+</html>
